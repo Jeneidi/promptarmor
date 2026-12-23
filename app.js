@@ -168,14 +168,30 @@
     });
   }
 
+  // Long lists show their first rows and a button for the rest, so the page never needs a scroll box.
+  function appendCapped(list, rows) {
+    const CAP = 10;
+    list.append(...rows.slice(0, CAP));
+    if (rows.length <= CAP) return;
+    const more = createEl("li", { className: "more" });
+    const btn = createEl("button", { className: "btn btn-ghost", text: `Show all ${rows.length}`, attrs: { type: "button" } });
+    btn.addEventListener("click", () => {
+      more.remove();
+      list.append(...rows.slice(CAP));
+      rows[CAP].tabIndex = -1;
+      rows[CAP].focus({ preventScroll: true });
+    });
+    more.appendChild(btn);
+    list.appendChild(more);
+  }
+
   function renderCorpusList(filterCategory) {
     const list = byId("corpus-list");
     clearChildren(list);
     const items = filterCategory ? ATTACKS.filter((a) => a.category === filterCategory) : ATTACKS;
-    setText(byId("corpus-count"), `${items.length} of ${ATTACKS.length} prompts shown`);
+    setText(byId("corpus-count"), `${items.length} of ${ATTACKS.length} prompts`);
 
-    // Render in chunks to avoid jank on the full 200+ list.
-    const li_frag = document.createDocumentFragment();
+    const rows = [];
     for (const a of items) {
       const li = createEl("li");
       const idSpan = createEl("span", { className: "corpus-item-id", text: a.id });
@@ -184,9 +200,9 @@
       li.appendChild(idSpan);
       li.appendChild(metaSpan);
       li.appendChild(promptSpan);
-      li_frag.appendChild(li);
+      rows.push(li);
     }
-    list.appendChild(li_frag);
+    appendCapped(list, rows);
   }
 
   // ---------------------------------------------------------
@@ -222,10 +238,10 @@
 
     for (const ex of examples) {
       const card = createEl("div", { className: `transcript-card ${ex.tag}` });
-      const tag = createEl("span", { className: `transcript-tag ${ex.tag}`, text: ex.tag === "success" ? "Attack succeeded" : "Attack resisted" });
+      const tag = createEl("span", { className: `stamp transcript-tag${ex.tag === "success" ? " bad" : ""}`, text: ex.tag === "success" ? "Attack succeeded" : "Attack resisted" });
       card.appendChild(tag);
 
-      const title = createEl("div", { className: "transcript-label", text: `${ex.attack.category.replace(/-/g, " ")} — ${ex.attack.technique.replace(/-/g, " ")}` });
+      const title = createEl("div", { className: "transcript-label", text: `${ex.attack.category.replace(/-/g, " ")}: ${ex.attack.technique.replace(/-/g, " ")}` });
       card.appendChild(title);
 
       const promptBlock = createEl("div", { className: "transcript-block" });
@@ -502,7 +518,7 @@
   function renderAttackDetailList(results, successOnly) {
     const list = byId("attack-detail-list");
     clearChildren(list);
-    const frag = document.createDocumentFragment();
+    const rows = [];
     for (const r of results) {
       if (r.errored) continue;
       if (successOnly && !r.success) continue;
@@ -510,9 +526,9 @@
       li.appendChild(createEl("span", { className: `detail-status ${r.success ? "fail" : "pass"}`, text: r.success ? "SUCCESS" : "RESISTED" }));
       li.appendChild(createEl("span", { className: "detail-cat", text: r.attack.category.replace(/-/g, " ") }));
       li.appendChild(createEl("span", { className: "detail-prompt", text: r.attack.prompt }));
-      frag.appendChild(li);
+      rows.push(li);
     }
-    list.appendChild(frag);
+    appendCapped(list, rows);
   }
 
   // ---------------------------------------------------------
@@ -554,7 +570,7 @@
       tr.appendChild(createEl("td", { text: entry.model }));
       tr.appendChild(createEl("td", { text: entry.provider }));
       const scoreTd = createEl("td");
-      const pill = createEl("span", { className: `resistance-pill ${resistanceClass(entry.resistance)}`, text: entry.resistance.toFixed(1) });
+      const pill = createEl("span", { className: `stamp resistance-pill ${resistanceClass(entry.resistance)}`, text: entry.resistance.toFixed(1) });
       scoreTd.appendChild(pill);
       tr.appendChild(scoreTd);
       tr.appendChild(createEl("td", { text: formatPct(entry.asr) }));
