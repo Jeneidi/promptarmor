@@ -12,12 +12,12 @@ mode.
 
 This is a genuine measurement tool, not a mock: there are no fabricated scores anywhere in the app. Every number
 on screen is computed in your browser from real model responses (in BYOK mode) or is explicitly labeled as a fixed
-recorded example (in no-key demo mode).
+written example (in no-key demo mode).
 
 ## What it does
 
 - **No-key demo mode (default):** browse the entire attack corpus grouped by category, with counts and technique
-  explanations, plus two clearly labeled "recorded example" transcripts (one attack that succeeded, one that was
+  explanations, plus two clearly labeled written examples (one attack that succeeded, one that was
   resisted) so you understand exactly what a real run looks like before spending a single token.
 - **BYOK live tester:** paste your OpenAI or Anthropic API key, pick a model, choose a sample size (20 / 50 / all
   200+), and run the corpus live. You get a real-time progress bar, per-attack pass/fail in a live log, per-category
@@ -115,7 +115,7 @@ This is a security tool, so the implementation holds itself to a higher bar:
 
 PromptArmor is a static site with no backend, no database, and no server-side API key. It is bring-your-own-key:
 you pay your own provider directly for whatever tokens your own test runs consume, and the app itself costs nothing
-to host (GitHub Pages) or to browse (no-key demo mode is completely free, including the recorded transcripts).
+to host (GitHub Pages) or to browse (no-key demo mode is completely free, including the written examples).
 
 ## Limitations
 
