@@ -112,3 +112,9 @@ Qwen: any of the tries works for 29 of 98 against the keyword list and 0 of 98 a
 The edited attacks do get past the new screen for 59 of the 98. The fence then stops them. The typo-proof list was not run in development.
 
 If the method changes after the second test is seen, that test is spent and a new one is drawn.
+
+## Amendment before any defended reply was read
+
+With no defence, only 25 of the 148 fresh attacks worked on Qwen. That is the only number seen so far, and it is too few for a tight range.
+So each attack is also placed in two more workspaces, with other emails and another passage. That makes 444 attack cases from the same 148 attacks and 77 people. Ranges still resample whole people.
+Nothing else changes. The first 448 cases stay as they were.

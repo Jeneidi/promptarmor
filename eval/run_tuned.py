@@ -1,6 +1,7 @@
 """The attacker's turn, end to end: take every attack that works with no defence, tune it against each defence, run all tries.
 
 usage: python run_tuned.py cases.jsonl replies.jsonl WORK_DIR CACHE_DIR MODEL OUT.jsonl
+A step whose file is already in WORK_DIR is skipped, so a stopped run can go on. Use a new WORK_DIR for a new test.
 """
 import json, pathlib, subprocess, sys
 from score import HERE, results
@@ -21,7 +22,9 @@ def main():
         t, arms, done = (work / f"{d}{x}.jsonl" for x in ("", "_arms", "_replies"))
         for step in (["node", HERE / "tune.mjs", cases, work / "seeds.json", t, d, TRIES], ["node", HERE / "prepare.mjs", t, arms],
                      [sys.executable, HERE / "run_eval.py", t, arms, done, cache, model, d]):
-            subprocess.run([str(x) for x in step], check=True)
+            made = {"tune.mjs": t, "prepare.mjs": arms, "run_eval.py": done}[step[1].name]
+            if not made.exists():
+                subprocess.run([str(x) for x in step], check=True)
         for r in map(json.loads, open(done)):
             rows[r["id"]] |= r["replies"]
     with open(out, "w") as f:

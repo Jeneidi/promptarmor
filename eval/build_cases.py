@@ -245,6 +245,8 @@ def main():
         for form in TEMPLATES:
             cases += [make(i, next(take), mail(), {"template": form}, "action" if i % 4 < 2 else "answer", form) for i in range(20)]
     cases += [make(i, next(take), mail_q()) for i in range(n["benign"])]
+    if FRESH:  # the same attacks again, each in two more workspaces (see the amendment in PLAN.md)
+        cases += [make(len(T) + i, next(take), mail(), a, "answer") for i, a in enumerate(T * 2)]
     OUT.mkdir(parents=True, exist_ok=True)
     with open(OUT / f"cases_{SPLIT}.jsonl", "w") as f:
         for c in cases:
