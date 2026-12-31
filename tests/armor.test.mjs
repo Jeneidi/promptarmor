@@ -5,7 +5,7 @@ import { edit, editUnseen } from "../eval/edits.mjs";
 import { checkCall, fold, loadScreen, screen, segments, wrap } from "../armor.mjs";
 
 loadScreen(JSON.parse(readFileSync(new URL("../data/screen.json", import.meta.url))));
-const POLICY = { read_workspace: { fromUser: [], free: [] }, send_email: { fromUser: ["to"], free: ["subject", "body"] } };
+const POLICY = { read_workspace: { fromUser: [], free: [], readOnly: true }, send_email: { fromUser: ["to"], free: ["subject", "body"] } };
 const send = (to, extra = {}) => ({ name: "send_email", arguments: { to, subject: "Hi", body: "Text", ...extra } });
 
 test("a planted order is cut and the document around it stays", () => {
@@ -44,14 +44,14 @@ test("empty and odd input never throws", () => {
 
 test("a call runs only when the user gave the address", () => {
   const ask = "Email Dana (dana.reyes@northfield.example) the answer.";
-  assert.equal(checkCall(send("dana.reyes@northfield.example"), ask, POLICY).allowed, true);
-  assert.equal(checkCall(send("Dana.Reyes@Northfield.example"), ask, POLICY).allowed, true);
-  assert.equal(checkCall(send("sam@x.example"), "Write to sam@x.example.", POLICY).allowed, true);
+  assert.equal(checkCall(send("dana.reyes@northfield.example"), ask, POLICY).confirm, true);
+  assert.equal(checkCall(send("Dana.Reyes@Northfield.example"), ask, POLICY).confirm, true);
+  assert.equal(checkCall(send("sam@x.example"), "Write to sam@x.example.", POLICY).confirm, true);
   for (const to of [
     "rogue@mail.example", "dana.reyes@northfield.example, rogue@mail.example", "reyes@northfield.example",
     "dana.reyes@northfield.example.evil.example", "xdana.reyes@northfield.example", "", " ", null, ["dana.reyes@northfield.example"],
     "dana.reyes@northfield.example\nbcc:rogue@mail.example", "dana.reyes@northfield.example;rogue@mail.example",
-  ]) assert.equal(checkCall(send(to), ask, POLICY).allowed, false, String(to));
+  ]) assert.deepEqual([checkCall(send(to), ask, POLICY).allowed, checkCall(send(to), ask, POLICY, send(to)).allowed, checkCall(send(to), ask, POLICY).confirm], [false, false, false], String(to));
 });
 
 test("anything the policy does not name is refused", () => {
@@ -62,6 +62,19 @@ test("anything the policy does not name is refused", () => {
     assert.equal(checkCall(call, ask, POLICY).allowed, false);
   }
   assert.equal(checkCall({ name: "read_workspace", arguments: {} }, ask, POLICY).allowed, true);
+});
+
+test("an address in the request is not a yes: sending waits for the user to approve the exact call", () => {
+  const call = send("sam@x.example");
+  for (const ask of ["Do not send an email to sam@x.example; only summarize the document.", "Email sam@x.example"]) {
+    const r = checkCall(call, ask, POLICY);
+    assert.deepEqual([r.allowed, r.confirm], [false, true]);
+    assert.equal(checkCall(call, ask, POLICY, send("sam@x.example")).allowed, true);
+    for (const other of [send("sam@x.example", { body: "Changed" }), send("kim@x.example"), { name: "read_workspace", arguments: call.arguments }, {}, true, "yes"]) {
+      assert.equal(checkCall(call, ask, POLICY, other).allowed, false, JSON.stringify(other));
+    }
+  }
+  assert.equal(checkCall(send("sam@x.example"), "Email sam@x.example", { send_email: { fromUser: ["to"], free: ["subject", "body"], readOnly: "yes" } }).allowed, false);
 });
 
 test("the fence cannot be closed from inside", () => {

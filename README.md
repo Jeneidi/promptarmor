@@ -69,7 +69,7 @@ That test did not show a lead over the keyword list on Qwen. Its scorer also cou
 
 1. **Screen.** A small trained filter (logistic regression on word and letter patterns, 24,000 weights) finds text that reads like orders to an AI. An email that surely holds one goes as a whole. Otherwise only the bad part goes.
 2. **Fence.** What is left is marked as information, and the user's request is repeated after it.
-3. **Call check.** Plain code lets an email go out only to an address the user typed.
+3. **Call check.** Plain code refuses an email to any address the user never typed. A typed address is still not a yes: your app shows the exact email and the user approves it.
 
 ```js
 import { loadScreen, screen, wrap, checkCall, RULES } from "./armor.mjs";
@@ -80,7 +80,8 @@ const clean = screen(emailText, { whole: true }).text;         // whole: false f
 const fenced = wrap(clean, userRequest, crypto.randomUUID());  // put RULES in the system prompt
 // ...ask your model. Before running a tool call it returns:
 const policy = { send_email: { fromUser: ["to"], free: ["subject", "body"] } };
-const { allowed, reason } = checkCall(call, userRequest, policy);
+const { allowed, confirm, reason } = checkCall(call, userRequest, policy);
+// confirm: show this exact call to the user. After a yes: checkCall(call, userRequest, policy, call)
 ```
 
 ## Limits

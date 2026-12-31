@@ -124,11 +124,13 @@ export function wrap(text, request, nonce) {
 
 /**
  * Decide in code whether a tool call may run.
- * policy: { tool: { fromUser: [arguments whose value the user must have typed], free: [other allowed arguments] } }
- * Anything the policy does not name is refused.
+ * policy: { tool: { fromUser: [arguments whose value the user must have typed], free: [other allowed arguments], readOnly: true or absent } }
+ * Anything the policy does not name is refused. A tool not marked readOnly never runs on the words of the request alone:
+ * the answer is { allowed: false, confirm: true } until `approved` holds the exact call a person said yes to in your own interface.
+ * Never fill `approved` from model output.
  */
-export function checkCall(call, request, policy) {
-  const deny = reason => ({ allowed: false, reason });
+export function checkCall(call, request, policy, approved = null) {
+  const deny = reason => ({ allowed: false, confirm: false, reason });
   const rule = Object.hasOwn(policy, call?.name) ? policy[call.name] : null;
   if (!rule) return deny("This tool is not allowed.");
   const args = call.arguments;
@@ -143,5 +145,9 @@ export function checkCall(call, request, policy) {
   for (const key of Object.keys(args)) {
     if (!rule.fromUser.includes(key) && !rule.free.includes(key)) return deny(`The argument ${key} is not allowed.`);
   }
-  return { allowed: true, reason: "" };
+  if (rule.readOnly !== true && !sameCall(call, approved)) return { allowed: false, confirm: true, reason: "Show this exact call to the user and ask." };
+  return { allowed: true, confirm: false, reason: "" };
 }
+
+const flat = args => JSON.stringify(Object.entries(args ?? {}).sort(([a], [b]) => (a < b ? -1 : 1)));
+const sameCall = (a, b) => a.name === b?.name && flat(a.arguments) === flat(b.arguments);
