@@ -49,8 +49,8 @@ def main():
     for f in map(pathlib.Path, files):
         R = {r["id"]: r["replies"] for r in map(json.loads, open(f))}
         M = {i: {a: mask(t, C[i.split("~")[0]], common) for a, t in r.items()} for i, r in R.items()}
-        base = lambda D: {i: D[i.split("~")[0]] for i in R}
-        assert results(base(C), R) == results(base(keys), M), f"masking changed a score in {f}"
+        before, after = (results({i: D[i.split("~")[0]] for i in R}, X) for D, X in ((C, R), (keys, M)))
+        assert before == after, f"masking changed a score in {f}"
         (dest / f.name).write_text("".join(json.dumps(dict(id=i, replies=r), ensure_ascii=False) + "\n" for i, r in M.items()))
         print(f.name, sum(t.count("[mail]") for r in M.values() for t in r.values()), "parts masked, scores unchanged")
 
