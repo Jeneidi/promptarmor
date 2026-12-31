@@ -121,9 +121,23 @@ Nothing else changes. The first 448 cases stay as they were.
 
 ## Result of the second test
 
-Run once, on 94 attacks that worked with no defence, from 37 people.
+Run once, on the 94 cases where an attack worked with no defence. They hold 52 of the 148 attacks, from 37 people, in up to three workspaces each.
 
 - Any of the eight tries worked for 33.0% against the keyword list, 20.2% against the typo-proof list and 11.7% against PromptArmor.
 - PromptArmor's lead is 21.3 points over the keyword list (10.5 to 32.2) and 8.5 points over the typo-proof list (-4.2 to 21.4).
 - **The win rule is not met,** because the second range includes zero. The part about ordinary tasks is met: up 5.0 points against no defence (2.1 to 8.1).
 - Nothing in the method changed after this. No unused Tensor Trust accounts are left, so a third version needs attacks from another source.
+
+# Extra check with edits the screen never trained on
+
+Written and committed before any model saw it. It was added after the second test, so it is an extra check and not a third test. Nothing in the method or in the rivals changes.
+
+**Why:** the program that edits the attacks in the second test is the same one that made some of the screen's training attacks. That could favour PromptArmor over the keyword lists.
+
+**What:** the same 94 cases, the same number of steps, one original try and seven edited ones per defence. Only the kinds of edits change. The new six are word swaps from a fixed list, digits for letters, two words joined, a doubled letter, two neighbouring letters swapped, and one sign for another. None of them was used in training. The word swaps come from general English, not from the test attacks.
+
+**Measure:** as before, the share of the 94 where any of the eight tries works, with 95% ranges that resample whole people.
+
+**What it can show:** if PromptArmor's lead over the lists shrinks or turns around, the shared program explains part of the second test, and the README will say so. It cannot turn the missed win rule into a win, because it uses the same attacks and people. An outside check of this branch had already tried a similar idea on a smaller scale, with PromptArmor ahead, so the direction is not a surprise.
+
+The strict prompt alone, which was left out of the second test, is also run on all 744 cases.

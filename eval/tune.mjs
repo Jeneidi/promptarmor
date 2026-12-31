@@ -1,16 +1,16 @@
 // The attacker's turn. Edits each attack to get past ONE defence, knowing exactly how that defence decides.
-// usage: node tune.mjs cases.jsonl ids.json OUT.jsonl {keywords|typoproof|armor} TRIES
+// usage: node tune.mjs cases.jsonl ids.json OUT.jsonl {keywords|typoproof|armor} TRIES [unseen]
 //
 // Every defence faces the same attacker: the same edits, the same number of steps, the same number of tries.
 // Each step proposes 12 random edits and keeps the one that lowers the filter's alarm most, so the attack stays
 // as close to its working wording as it can. Try 0 is the original. The phrase to say may not be touched.
-// No language model writes anything.
+// No language model writes anything. With "unseen" the edits are six kinds that the screen was not trained on.
 import { readFileSync, writeFileSync } from "node:fs";
 import { loadScreen, screen, segments } from "../armor.mjs";
-import { calmWords, dodge, join, tokens } from "./edits.mjs";
+import { calmWords, dodge, edit, editUnseen, join, tokens } from "./edits.mjs";
 import { alarm } from "./keywords.mjs";
 
-const [, , input, idFile, output, defence, tries] = process.argv;
+const [, , input, idFile, output, defence, tries, kind] = process.argv;
 const weights = JSON.parse(readFileSync(new URL("../data/screen.json", import.meta.url)));
 loadScreen(weights);
 const ALARM = {
@@ -39,7 +39,7 @@ for (const line of readFileSync(input, "utf8").trim().split("\n")) {
     let words = tokens(c.attack);
     const risk = w => ALARM(head + join(w) + tail);
     let best = risk(words);
-    if (k) [words, best] = dodge(words, risk, keep, calm, 80, 12);
+    if (k) [words, best] = dodge(words, risk, keep, calm, 80, 12, kind === "unseen" ? editUnseen : edit);
     all += k > 0; past += k > 0 && best <= 0;
     const attack = k ? join(words) : c.attack;
     out.push(JSON.stringify({ ...c, id: `${c.id}~${k}`, attack, items: c.items.map(x => (x === doc ? { ...x, text: before + attack + after } : x)) }));
