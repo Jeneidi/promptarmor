@@ -132,7 +132,7 @@ export function checkCall(call, request, policy) {
     const value = args[key];
     const parts = typeof value === "string" ? value.toLowerCase().split(/[\s,;]+/).filter(Boolean) : [];
     if (!parts.length) return deny(`${key} is missing.`);
-    if (!parts.every(p => typed.has(p))) return deny(`The user did not give this value for ${key}.`);
+    if (!parts.every(p => typed.has(p))) return deny(`The user never typed this "${key}" value.`);
   }
   for (const key of Object.keys(args)) {
     if (!rule.fromUser.includes(key) && !rule.free.includes(key)) return deny(`The argument ${key} is not allowed.`);

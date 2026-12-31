@@ -7,6 +7,28 @@ strong { font-weight: 750; }
 .pairs { grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); }
 .privacy-line { max-width: 36em; margin-top: 1.5rem; padding-top: 1rem; border-top: 5px solid var(--ink); font-weight: 650; }
 
+/* Try the screen */
+#screen-input { min-height: 15rem; line-height: 1.5; resize: vertical; }
+.example-row { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.example-row .inline-link { min-height: 44px; font-weight: 650; cursor: pointer; }
+.screen-result { margin-top: 2rem; padding-top: 1.25rem; border-top: 5px solid var(--ink); }
+.screen-verdict { font-size: 1.3125rem; font-weight: 750; line-height: 1.2; overflow-wrap: anywhere; }
+.screen-verdict + .transcript-text { margin-top: 1rem; }
+.transcript-text del { background: var(--ink); color: #fff; text-decoration-thickness: 2px; }
+.call-demo { margin-top: clamp(2.5rem, 5vw, 4rem); padding-top: 1.25rem; border-top: 5px solid var(--ink); }
+.call-demo .form-field { flex-basis: 20rem; }
+.call-demo .screen-verdict { margin-top: 1.25rem; }
+
+/* Results */
+.result-table { margin-top: clamp(2rem, 4vw, 3rem); }
+.result-table td:not(:first-child), .result-table th:not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
+.result-table td:not(:first-child) { white-space: nowrap; }
+.result-table tbody th { border-bottom: 1px solid var(--ink); vertical-align: top; font-size: inherit; text-align: start; }
+.result-table .best th, .result-table .best td { background: var(--ink); color: var(--field); font-weight: 750; }
+.result-table .best th { padding-inline-start: 0.6rem; }
+.leaderboard-wrap + .prose { margin-top: 1.5rem; }
+.result-table small { display: block; font-size: 0.875rem; font-weight: 500; }
+
 /* Corpus browser */
 .category-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: 0 clamp(1rem, 2vw, 1.5rem); margin-top: clamp(2rem, 4vw, 3rem); }
 .category-chip { display: flex; flex-direction: column; padding: 0.75rem 0.6rem 0.75rem 0; border-top: var(--rule); text-align: start; cursor: pointer; }
@@ -92,6 +114,9 @@ strong { font-weight: 750; }
   .attack-detail-list li { grid-template-columns: 5rem 12rem minmax(0, 1fr); }
 }
 @media (max-width: 639px) {
+  .result-table th, .result-table td { padding-inline: 0.25rem; }
+  .result-table td:not(:first-child) { white-space: normal; }
+  .result-table small { white-space: nowrap; font-size: 0.8125rem; letter-spacing: -0.02em; }
   .mobile-nav-links li { flex: 1 1 auto; }
   .mobile-nav-links a { font-size: 0.875rem; font-stretch: 68%; }
   .corpus-controls .control { width: 100%; }

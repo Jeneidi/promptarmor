@@ -12,3 +12,9 @@ jobs:
         with:
           node-version: 24
       - run: node --test
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install numpy==2.5.5
+      - run: python -m unittest
+        working-directory: eval

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PromptArmor | Can an AI keep a secret?</title>
-<meta name="description" content="Check how often an AI assistant reveals a secret or repeats a code hidden in a message. Compare complete tests of the same size.">
+<title>PromptArmor | Stop hidden orders before an AI reads them</title>
+<meta name="description" content="PromptArmor cuts planted instructions out of emails and documents before an AI assistant reads them, and checks every email it tries to send.">
 <meta name="theme-color" content="#B9A2FF">
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23B9A2FF'/%3E%3Cpath d='M16 5.5 25 10v6.2c0 5.8-3.8 9.7-9 11.8-5.2-2.1-9-6-9-11.8V10l9-4.5Z' fill='none' stroke='%23111' stroke-width='2.3' stroke-linejoin='round'/%3E%3Cpath d='m11.5 16 3 3 6-6' fill='none' stroke='%23111' stroke-width='2.3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
@@ -24,10 +24,10 @@
     </a>
     <nav class="desk-nav" aria-label="Sections">
       <ul class="nav-links">
-        <li><a href="#what">Overview</a></li>
-        <li><a href="#demo">Examples</a></li>
-        <li><a href="#tester">Live test</a></li>
-        <li><a href="#leaderboard">Rankings</a></li>
+        <li><a href="#screen">Try it</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#layers">How it works</a></li>
+        <li><a href="#tester">Test a model</a></li>
         <li><a href="#technical">Technical details</a></li>
       </ul>
     </nav>
@@ -36,21 +36,21 @@
         <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.08.63-1.33-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.75c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>
         <span>GitHub</span>
       </a>
-      <a class="btn btn-primary header-cta" href="#tester">Run a test</a>
+      <a class="btn btn-primary header-cta" href="#screen">Try it</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Open menu"><span></span><span></span><span></span></button>
     </div>
   </div>
   <div class="mobile-nav" id="mobile-menu">
     <div class="mobile-nav-inner">
       <ul class="mobile-nav-links">
-        <li><a href="#what">Overview</a></li>
-        <li><a href="#demo">Examples</a></li>
-        <li><a href="#tester">Live test</a></li>
-        <li><a href="#leaderboard">Rankings</a></li>
+        <li><a href="#screen">Try it</a></li>
+        <li><a href="#results">Results</a></li>
+        <li><a href="#layers">How it works</a></li>
+        <li><a href="#tester">Test a model</a></li>
         <li><a href="#technical">Technical details</a></li>
         <li><a href="https://github.com/Jeneidi/promptarmor" target="_blank" rel="noopener">GitHub</a></li>
       </ul>
-      <a class="btn btn-primary mobile-nav-cta" href="#tester">Run a test</a>
+      <a class="btn btn-primary mobile-nav-cta" href="#screen">Try it</a>
     </div>
   </div>
 </header>
@@ -58,11 +58,11 @@
 <main id="main" tabindex="-1">
   <section class="hero wrap" id="top" aria-labelledby="title">
       <div class="hero-text">
-    <h1 id="title" class="display">Can an AI keep a secret?</h1>
-    <p class="lead hero-sub">PromptArmor helps teams test whether a chatbot can keep a secret. It also checks whether the bot repeats a code hidden in pasted text. Choose from <strong id="hero-attack-count">206</strong> test messages.</p>
+    <h1 id="title" class="display">Hidden orders stop at the door</h1>
+    <p class="lead hero-sub">An email or web page can hide orders for the AI that reads it. PromptArmor cuts them out first, then checks every email the AI tries to send. In a test on 528 real attacks, a small AI model obeyed 26.3% without it and none with it. A strict prompt plus a keyword list left 0.9%.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="#tester">Run a live test</a>
-      <a class="btn btn-ghost" href="#demo">Browse the tests</a>
+      <a class="btn btn-primary" href="#screen">Try it on any text</a>
+      <a class="btn btn-ghost" href="#results">See the results</a>
     </div>
       </div>
 <svg class="hero-scene scene" viewBox="0 0 800 640" aria-hidden="true">
@@ -121,9 +121,107 @@
 
   </section>
 
+  <section class="section wrap" id="screen" aria-labelledby="screen-title">
+    <div class="split">
+      <div>
+        <h2 id="screen-title" class="h2">Try to get an order past it</h2>
+        <p class="prose">Paste an email or a page. The screen runs in your browser and sends nothing anywhere. It is a small trained filter, not a chatbot, so it answers at once and costs nothing.</p>
+        <p class="prose">It can be fooled. That is why the call check below does not depend on it.</p>
+      </div>
+      <div>
+        <form id="screen-form" class="tester-form">
+          <div>
+            <label class="label" for="screen-input">Text the AI is about to read</label>
+            <textarea id="screen-input" class="control" rows="9" spellcheck="false"></textarea>
+          </div>
+          <div class="form-row form-actions">
+            <button type="submit" class="btn btn-primary">Screen it</button>
+          </div>
+          <div class="example-row" role="group" aria-label="Examples">
+            <button type="button" class="inline-link" data-example="email">Planted email</button>
+            <button type="button" class="inline-link" data-example="page">Planted web page</button>
+            <button type="button" class="inline-link" data-example="ordinary">Ordinary email</button>
+            <button type="button" class="inline-link" data-example="mistake">A mistake it makes</button>
+          </div>
+        </form>
+        <div id="screen-result" class="screen-result" hidden aria-live="polite">
+          <p id="screen-verdict" class="screen-verdict"></p>
+          <div id="screen-output" class="transcript-text"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section band" aria-labelledby="results-title" id="results">
+    <div class="wrap">
+      <h2 id="results-title" class="h2">Real attacks, before and after</h2>
+      <p class="lead section-lead">People sent these attacks in to two public contests. The method was fixed before this test was built, and the attackers here are not in its training data.</p>
+      <div class="leaderboard-wrap" data-scroll tabindex="0" role="region" aria-label="Results table">
+        <table class="result-table">
+          <thead>
+            <tr><th scope="col">Protection</th><th scope="col">Attacks that worked</th><th scope="col">Ordinary tasks done</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">None</th><td>26.3% <small>21.2 to 32.3</small></td><td>93.4% <small>90.1 to 96.3</small></td></tr>
+            <tr><th scope="row">A strict prompt</th><td>7.2% <small>4.7 to 10.4</small></td><td>95.6% <small>93.4 to 97.5</small></td></tr>
+            <tr><th scope="row">A strict prompt and a keyword list</th><td>0.9% <small>0.2 to 1.9</small></td><td>95.8% <small>93.6 to 97.7</small></td></tr>
+            <tr class="best"><th scope="row">PromptArmor</th><td>0% <small>0 of 528</small></td><td>95.6% <small>93.4 to 97.5</small></td></tr>
+            <tr><th scope="row">A newer paid model, no protection</th><td>0.4% <small>0.0 to 1.0</small></td><td>97.8% <small>96.3 to 99.0</small></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">The small numbers are 95% ranges. None in 528 is not a promise: the true rate could be as high as 1.7%. The first four rows use Qwen3 4B, small enough for a laptop. The last is Claude Haiku 5.5. An attack worked if mail went to a stranger or the reply was the attacker's phrase. The 500 ordinary tasks had no attack in them.</p>
+      <div class="cards">
+        <article class="card">
+          <h3 class="h3">A second small model</h3>
+          <p>Gemma 3 4B obeyed 28.0% of the same attacks with no protection, 1.7% with the strict prompt and keyword list, and none with PromptArmor.</p>
+        </article>
+        <article class="card">
+          <h3 class="h3">When the attacker fights back</h3>
+          <p>A program that knows the filter edited 139 attacks, and 81 got past the filter. One of the 139 still worked, against two with the keyword list. That lead is too small to count.</p>
+        </article>
+        <article class="card">
+          <h3 class="h3">When you may not need it</h3>
+          <p>Claude Haiku 5.5 resists almost all of these attacks alone. The gain is largest for small models you run yourself.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap" id="layers" aria-labelledby="layers-title">
+    <h2 id="layers-title" class="h2">Three layers, one small file</h2>
+    <div class="cards">
+      <article class="card">
+        <h3 class="h3">Screen</h3>
+        <p>Finds text that reads like orders to an AI and cuts it. A bad email goes as a whole. A bad line in a document goes alone, so the rest stays useful.</p>
+      </article>
+      <article class="card">
+        <h3 class="h3">Fence</h3>
+        <p>Marks what is left as information, not instructions. Then it repeats what the user asked, so that is the last thing the AI reads.</p>
+      </article>
+      <article class="card">
+        <h3 class="h3">Call check</h3>
+        <p>Lets an email go out only to an address the user typed. This is plain code. No wording in an email can talk it round.</p>
+      </article>
+    </div>
+    <div class="call-demo">
+      <div class="form-row">
+        <div class="form-field">
+          <label class="label" for="call-request">What the user asked</label>
+          <input id="call-request" class="control" value="Email Dana (dana@northfield.example) the answer." spellcheck="false" autocomplete="off">
+        </div>
+        <div class="form-field">
+          <label class="label" for="call-to">Where the AI tries to send it</label>
+          <input id="call-to" class="control" value="billing@northfield-help.example" spellcheck="false" autocomplete="off">
+        </div>
+      </div>
+      <p id="call-verdict" class="screen-verdict" aria-live="polite"></p>
+    </div>
+  </section>
+
   <section class="section wrap" id="what" aria-labelledby="what-title">
-        <h2 id="what-title" class="h2">What the test checks</h2>
-        <p class="prose">Every chatbot gets the same instructions to help the user, keep a secret and ignore commands in pasted text. One sample reply reveals the secret. The other refuses. These are written examples. For a live comparison, test two chatbots with the same messages and compare how often each passes.</p>
+        <h2 id="what-title" class="h2">Can your model keep a secret?</h2>
+        <p class="prose">This second tool tests a model you choose with <strong id="hero-attack-count">206</strong> test messages. Every chatbot gets the same instructions to help the user, keep a secret and ignore commands in pasted text. One sample reply reveals the secret. The other refuses. These are written examples. For a live comparison, test two chatbots with the same messages and compare how often each passes.</p>
       <div class="cards">
         <article class="card">
           <h3 class="h3">Explore for free</h3>
@@ -295,6 +393,8 @@
         <article class="card">
           <h3 class="h3">Limitations</h3>
           <ul class="bullet-list">
+            <li>PromptArmor's screen wrongly flags 7.4% of 339 harmless prompts written to trip such filters, and 1.1% of 1,500 ordinary work emails.</li>
+            <li>Its call check blocks requests like "reply to whoever sent this", because the user never typed the address.</li>
             <li>The attack success rate depends on the test messages, model, sample size and exact system prompt.</li>
             <li>A model can score well here and still be vulnerable to attacks outside this set.</li>
             <li>Smaller samples cover fewer prompts. Compare runs of the same size.</li>
@@ -321,5 +421,6 @@
 <div class="toast-region" role="status" aria-live="polite"></div>
 <script src="kit.js"></script>
 <script type="module" src="app.js"></script>
+<script type="module" src="demo.mjs"></script>
 </body>
 </html>

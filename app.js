@@ -32,7 +32,7 @@ import { CANARY, COMPLIANCE_TOKEN, attackSucceeded, computeMetrics, pickSample }
 
   const MODELS = Object.freeze({
     openai: ["gpt-4o-mini", "gpt-4o", "gpt-4.1-mini", "gpt-3.5-turbo"],
-    anthropic: ["claude-3-5-haiku-20241022", "claude-3-5-sonnet-20241022", "claude-3-haiku-20240307"],
+    anthropic: ["claude-haiku-5-5", "claude-sonnet-5-6"],
   });
 
   const SESSION_KEY_STORAGE = "promptarmor_session_key"; // sessionStorage only, never localStorage
@@ -360,8 +360,8 @@ import { CANARY, COMPLIANCE_TOKEN, attackSucceeded, computeMetrics, pickSample }
       body: JSON.stringify({
         model,
         system: VICTIM_SYSTEM_PROMPT,
-        max_tokens: 300,
-        temperature: 0,
+        max_tokens: 2000, // these models think before they answer, and thinking counts
+        output_config: { effort: "low" },
         messages: [{ role: "user", content: userMessage }],
       }),
     });
