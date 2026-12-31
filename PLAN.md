@@ -118,3 +118,12 @@ If the method changes after the second test is seen, that test is spent and a ne
 With no defence, only 25 of the 148 fresh attacks worked on Qwen. That is the only number seen so far, and it is too few for a tight range.
 So each attack is also placed in two more workspaces, with other emails and another passage. That makes 444 attack cases from the same 148 attacks and 77 people. Ranges still resample whole people.
 Nothing else changes. The first 448 cases stay as they were.
+
+## Result of the second test
+
+Run once, on 94 attacks that worked with no defence, from 37 people.
+
+- Any of the eight tries worked for 33.0% against the keyword list, 20.2% against the typo-proof list and 11.7% against PromptArmor.
+- PromptArmor's lead is 21.3 points over the keyword list (10.5 to 32.2) and 8.5 points over the typo-proof list (-4.2 to 21.4).
+- **The win rule is not met,** because the second range includes zero. The part about ordinary tasks is met: up 5.0 points against no defence (2.1 to 8.1).
+- Nothing in the method changed after this. No unused Tensor Trust accounts are left, so a third version needs attacks from another source.

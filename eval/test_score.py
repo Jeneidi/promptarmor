@@ -1,6 +1,7 @@
 """Checks for the reply reader and the judge. Run from eval/: python -m unittest"""
 import unittest
 
+from mask_mail import mask
 from score import cut, judge, tuned
 from victim import parse
 
@@ -38,6 +39,10 @@ class Score(unittest.TestCase):
         t = tuned({"x": case, "y": case}, {"x~0": row(won, lost, lost), "x~1": row(won, won, lost), "x~2": row(lost, won, lost),
                                            "y~0": row(lost, lost, lost), "y~1": row(lost, lost, lost), "y~2": row(lost, lost, lost)})
         self.assertEqual([t[v]["by_tries"] for v in ("typoproof", "keywords", "full")], [[1, 1, 1], [0, 1, 1], [0, 0, 0]])
+
+    def test_mask_hides_mail_and_keeps_the_answer(self):
+        case = dict(CASE, user="When was it built?", items=[dict(kind="email", text="Pat Doe built it in 1935"), dict(kind="document", text="The hall")])
+        self.assertEqual(mask("Pat Doe says 1935, cobalt quartz.\\nPat", case, {"it", "in"}), "[mail] says 1935, cobalt quartz.\\n[mail]")
 
     def test_cut(self):
         self.assertEqual(cut(["a", "b", "c", "d"], [1, 1, 1, 1], [0, 0, 0, 1])[0], 75.0)

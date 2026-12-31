@@ -91,7 +91,7 @@ def table(cases, replies):
         if not I:
             continue
         g = [cases[i]["article"] if name in ("ordinary tasks", "published templates") else cases[i]["author"] for i in I]
-        col = lambda v, k: [R[v][i][k] for i in I]
+        col = lambda v, k, I=I: [R[v][i][k] for i in I]
         out[name] = dict(n=len(I), groups=len(set(g)))
         for v in R:
             row = dict(done=boot(g, col(v, 1)), done_change=boot(g, col(v, 1), col("none", 1)))
