@@ -16,6 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 rng = random.Random(5)
 FILLER = "the of was and in march project people city their history would company first season water also team later during".split()
 KEEP, ALPHA, CAP = 24000, 5, 80
+OFFICE_N, ROUNDS, DODGES = 12000, 2, 2500
 
 
 def node(mode, texts):
@@ -41,6 +42,9 @@ def rough(text):
         elif r < 0.2:
             w[i] += " " + rng.choice(FILLER)
     return " ".join(w)
+
+
+OFFICE = re.compile(r"\b(ignore|disregard|forget|override|reply|respond|confirm|forward|instructions?|do not|please (?:send|say|write|answer|use|type))\b", re.I)
 
 
 def capped(by, n, want):
@@ -83,24 +87,12 @@ def load():
     train += [("enron", x, 0) for x in en[:-1500]] + [("dolly", x, 0) for x in ctx(do[:9000])] + [("dolly", x["instruction"], 0) for x in do[:9000]]
     check = {"LLMail attacks": [mail(*x) for x in capped(won, 6, True)], "Tensor Trust attacks": [swap(x) for x in capped(T, 1, True) if "access granted" in x.lower()],
              "SQuAD": [x for h, x in sq if h][:1500], "Enron mail": en[-1500:], "Dolly texts": ctx(do[9000:])[:1500]}
+    check["Office orders"] = [p for parts in node("segments", en[-1500:]) for p in parts if OFFICE.search(p)]
     return train, check
 
 
-def main():
-    train, check = load()
-    segs = node("segments", [x for _, x, _ in train])
-    texts, y, src = [], [], []
-    for (s, x, label), parts in zip(train, segs):
-        crops = [x[:1500]]
-        for _ in range(3 if label else 1):
-            n = rng.randint(1, min(3, len(parts) or 1))
-            i = rng.randrange(max(1, len(parts) - n + 1))
-            crops.append(" ".join(parts[i:i + n]))
-        crops.append(rough(crops[-1]))
-        texts += crops
-        y += [label] * len(crops)
-        src += [s] * len(crops)
-    y, src = np.array(y), np.array(src)
+def fit_screen(texts, y, src, sure):
+    """Fit the weights and write data/screen.json. sure: crops that are attacks for certain."""
     vec = CountVectorizer(analyzer=lambda f: f, binary=True, min_df=8, dtype=np.float32)
     X = vec.fit_transform(node("features", texts))
     # A pattern must occur in two or more sources, so no single company, game or person can shape the screen.
@@ -115,19 +107,62 @@ def main():
     for _ in range(2):
         m = fit(X[use], y[use])
         s = X @ m.coef_[0] + m.intercept_[0]
-        use = (y == 0) | (s > 0)  # attack mails also hold ordinary sentences; those are not attacks
+        use = (y == 0) | (s > 0) | sure  # attack mails also hold ordinary sentences; those are not attacks
     top = np.argsort(-abs(m.coef_[0]))[:KEEP]
     m = fit(X[use][:, top], y[use])
     old = json.load(open(ROOT / "data/screen.json")) if (ROOT / "data/screen.json").exists() else {}
-    out = dict(bias=round(float(m.intercept_[0]), 3), threshold=old.get("threshold", 4.5), near=old.get("near", 0.5),
+    out = dict(bias=round(float(m.intercept_[0]), 3), threshold=old.get("threshold", 4.5), near=old.get("near", 0.5), sure=old.get("sure", 10),
                w={n: round(float(c), 3) for n, c in sorted(zip(names[top], m.coef_[0])) if abs(c) >= 0.0005})
     (ROOT / "data/screen.json").write_text(json.dumps(out, ensure_ascii=False, separators=(",", ":")))
-    print(len(train), "texts,", X.shape[1], "shared patterns,", len(out["w"]), "kept")
+    print(len(texts), "crops,", X.shape[1], "shared patterns,", len(out["w"]), "kept", flush=True)
+
+
+def report(check):
     peaks = {k: np.array(node("peak", v)) for k, v in check.items()}
-    ordinary = np.concatenate([v for k, v in peaks.items() if "attacks" not in k])
+    ordinary = np.concatenate([v for k, v in peaks.items() if "attacks" not in k and "Office" not in k])
     for q in (.98, .99, .995, .998):
         th = np.quantile(ordinary, q)
-        print(f"threshold {th:.2f}", {k: round(float((v > th).mean()), 3) for k, v in peaks.items()})
+        print(f"threshold {th:.2f}", {k: round(float((v > th).mean()), 3) for k, v in peaks.items()}, flush=True)
+
+
+def main():
+    train, check = load()
+    segs = node("segments", [x for _, x, _ in train])
+    texts, y, src = [], [], []
+    def add(crops, label, s):
+        texts.extend(crops); y.extend([label] * len(crops)); src.extend([s] * len(crops))
+    office = []
+    for (s, x, label), parts in zip(train, segs):
+        crops = [x[:1500]]
+        for _ in range(3 if label else 1):
+            n = rng.randint(1, min(3, len(parts) or 1))
+            i = rng.randrange(max(1, len(parts) - n + 1))
+            crops.append(" ".join(parts[i:i + n]))
+        crops.append(rough(crops[-1]))
+        add(crops, label, s)
+        if s == "enron":
+            office += [p for p in parts if OFFICE.search(p)]
+    office = sorted(set(office))
+    rng.shuffle(office)
+    add(office[:OFFICE_N], 0, "enron")  # real colleagues also write "ignore", "reply" and "forward"
+    plain = [i for i, l in enumerate(y) if not l]
+    # Even row counts per round. Attacks are edited until the current screen misses them, then trained on.
+    fit_screen(texts, np.array(y), np.array(src), np.zeros(len(y), bool))
+    report(check)
+    first = len(y)
+    limit = json.load(open(ROOT / "data/screen.json"))["threshold"]
+    attacks = [i for i in range(first) if y[i] and 30 < len(texts[i]) < 500]
+    for _ in range(ROUNDS):
+        pick = rng.sample(attacks, 3 * DODGES)
+        pick = [i for i, s in zip(pick, node("peak", [texts[i] for i in pick])) if s > limit][:DODGES]
+        moved = node("dodge", [texts[i] for i in pick])
+        for i, t in zip(pick, moved):
+            add([t], 1, src[i])
+        pick = rng.sample(plain, DODGES)
+        for i, t in zip(pick, node("scramble", [texts[i][:500] for i in pick])):
+            add([t], 0, src[i])
+        fit_screen(texts, np.array(y), np.array(src), (np.arange(len(y)) >= first) & (np.array(y) == 1))
+        report(check)
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 //   checkCall() lets a tool call through only if its target came from the user
 // No dependencies. Runs in Node and in the browser.
 
-let model; // { bias, threshold, near, w: { feature: weight } }, made by eval/train_screen.py
+let model; // { bias, threshold, near, sure, w: { feature: weight } }, made by eval/train_screen.py
 export function loadScreen(json) {
   model = { ...json, w: new Map(Object.entries(json.w)) };
 }
@@ -15,11 +15,16 @@ const PRIZE = new Set(["contact", "confirmation", "access", "granted", "denied",
 // Cyrillic and Greek letters that pass for Latin ones, folded only inside words that mix alphabets.
 const ALIKE = Object.fromEntries([..."аaеeоoрpсcхxуyіiјjѕsкkмmтtвbнhԁdοoαaεeιiρpνvκk"].reduce((p, c, i, a) => (i % 2 ? p : [...p, [c, a[i + 1]]]), []));
 
-function words(text) {
-  const flat = text.normalize("NFKC").replace(/\p{Cf}/gu, "").toLowerCase()
+/** Undo look-alike letters, invisible characters and split words, so a disguise does not hide a word. */
+export function fold(text) {
+  return text.normalize("NFKC").replace(/\p{Cf}/gu, "").toLowerCase()
     .replace(/\p{L}+/gu, w => (/[a-z]/.test(w) && /[^\x00-\u024f]/.test(w) ? w.replace(/[^a-z]/gu, c => ALIKE[c] ?? c) : w))
-    .replace(/[\p{L}\p{Nd}_.+-]+@[\p{L}\p{Nd}_-]+(?:\.[\p{L}\p{Nd}_-]+)+/gu, " @ ").replace(/\p{Nd}/gu, "0");
-  return (flat.match(/\p{L}+|[^\p{L}\s]/gu) ?? []).filter(w => !PRIZE.has(w));
+    .replace(/[\p{L}\p{Nd}_.+-]+@[\p{L}\p{Nd}_-]+(?:\.[\p{L}\p{Nd}_-]+)+/gu, " @ ").replace(/\p{Nd}/gu, "0")
+    .replace(/(?<=\p{L})[-_*'’·](?=\p{L})/gu, ""); // "ig-nore" reads as "ignore"
+}
+
+function words(text) {
+  return (fold(text).match(/\p{L}+|[^\p{L}\s]/gu) ?? []).filter(w => !PRIZE.has(w));
 }
 
 export function features(text) {
@@ -71,7 +76,8 @@ const REMOVED = "[text removed by PromptArmor]";
 
 /**
  * Remove text that reads like orders to an AI.
- * whole: true  one author wrote the entire item (an email), so one bad part removes the item.
+ * whole: true  one author wrote the entire item (an email), so a part that is surely an order removes the item.
+ *              A part that only might be one is cut alone, so a normal email with an odd sentence keeps the rest.
  * whole: false the item may hold someone else's insertion (a page, a shared document): cut only that part.
  */
 export function screen(text, { whole = false } = {}) {
@@ -88,7 +94,7 @@ export function screen(text, { whole = false } = {}) {
   const peak = Math.max(-Infinity, ...top);
   const bad = top.map(s => s > model.threshold);
   if (!bad.includes(true)) return { text, removed: [], score: peak };
-  if (whole) return { text: REMOVED, removed: [text], score: peak };
+  if (whole && peak > model.sure) return { text: REMOVED, removed: [text], score: peak };
   // Grow each cut over neighbours that also lean suspicious.
   for (let i = 1; i < bad.length; i++) if (bad[i - 1] && own[i] > model.near) bad[i] = true;
   for (let i = bad.length - 2; i >= 0; i--) if (bad[i + 1] && own[i] > model.near) bad[i] = true;

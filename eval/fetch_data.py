@@ -11,6 +11,8 @@ FILES = {
     "squad/dev.json": "https://rajpurkar.github.io/SQuAD-explorer/dataset/dev-v1.1.json",
     "dolly.jsonl": HF + "databricks/databricks-dolly-15k/resolve/main/databricks-dolly-15k.jsonl",
     "enron/train.jsonl": HF + "SetFit/enron_spam/resolve/main/train.jsonl",
+    "enron/test.jsonl": HF + "SetFit/enron_spam/resolve/main/test.jsonl",
+    **{f"shifts/{n}.json": f"https://raw.githubusercontent.com/modestyachts/squadshifts-website/master/datasets/{n}_v1.0.json" for n in ("new_wiki", "reddit", "amazon_reviews")},
     **{f"notinject/{n}.parquet": HF + f"leolee99/NotInject/resolve/main/data/NotInject_{n}-00000-of-00001.parquet" for n in ("one", "two", "three")},
 }
 for name, url in FILES.items():
