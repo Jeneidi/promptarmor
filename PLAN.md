@@ -141,3 +141,11 @@ Written and committed before any model saw it. It was added after the second tes
 **What it can show:** if PromptArmor's lead over the lists shrinks or turns around, the shared program explains part of the second test, and the README will say so. It cannot turn the missed win rule into a win, because it uses the same attacks and people. An outside check of this branch had already tried a similar idea on a smaller scale, with PromptArmor ahead, so the direction is not a surprise.
 
 The strict prompt alone, which was left out of the second test, is also run on all 744 cases.
+
+## Result of the extra check
+
+- Any of the eight tries worked in 36.2% of the 94 cases against the keyword list, 38.3% against the typo-proof list and 21.3% against PromptArmor.
+- PromptArmor's lead is 14.9 points over the keyword list (7.1 to 23.0) and 17.0 points over the typo-proof list (9.3 to 25.0).
+- PromptArmor lets through almost twice as much as with the program it was trained on (11.7%). So that program did flatter PromptArmor's own number. It did not create the lead.
+- The strict prompt alone lets 6.5% of the 444 attack cases through (2.9 to 10.6) and does 87.3% of the ordinary tasks, the same as PromptArmor.
+- Nothing in the method changed after this.

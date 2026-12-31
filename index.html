@@ -59,7 +59,7 @@
   <section class="hero wrap" id="top" aria-labelledby="title">
       <div class="hero-text">
     <h1 id="title" class="display">Hidden orders stop at the door</h1>
-    <p class="lead hero-sub">An email or web page can hide orders for the AI that reads it. PromptArmor cuts them out first, then checks every email the AI tries to send. In a test on 528 real attacks, a small AI model obeyed 26.3% without it and none with it. A strict prompt plus a keyword list left 0.9%.</p>
+    <p class="lead hero-sub">An email or web page can hide orders for the AI that reads it. PromptArmor cuts them out first. In a test on real attacks, 21.2% worked on a small AI model with no protection, 0.9% behind a strict prompt and keyword list, and none behind PromptArmor. When a program edited the attacks to get past each defence, 12% to 21% of those that had worked did so again, against 20% to 38% behind keyword lists.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="#screen">Try it on any text</a>
       <a class="btn btn-ghost" href="#results">See the results</a>
@@ -154,35 +154,38 @@
 
   <section class="section band" aria-labelledby="results-title" id="results">
     <div class="wrap">
-      <h2 id="results-title" class="h2">Real attacks, before and after</h2>
-      <p class="lead section-lead">People sent these attacks in to two public contests. The method was fixed before this test was built, and the attackers here are not in its training data.</p>
+      <h2 id="results-title" class="h2">What happens when the attacker adapts</h2>
+      <p class="lead section-lead">People sent in 148 attacks to a public contest. We put each one in three workspaces, which makes 444 cases. In 94 of them, holding 52 attacks by 37 people, the attack beat a small model with no protection. A program that knows each defence then edited those attacks to get past it, seven tries per case.</p>
       <div class="leaderboard-wrap" data-scroll tabindex="0" role="region" aria-label="Results table">
         <table class="result-table">
           <thead>
-            <tr><th scope="col">Protection</th><th scope="col">Attacks that worked</th><th scope="col">Ordinary tasks done</th></tr>
+            <tr><th scope="col">Protection</th><th scope="col">Edited, 94 cases</th><th scope="col">Edited in new ways</th><th scope="col">As written, 444 cases</th></tr>
           </thead>
           <tbody>
-            <tr><th scope="row">None</th><td>26.3% <small>21.2 to 32.3</small></td><td>93.4% <small>90.1 to 96.3</small></td></tr>
-            <tr><th scope="row">A strict prompt</th><td>7.2% <small>4.7 to 10.4</small></td><td>95.6% <small>93.4 to 97.5</small></td></tr>
-            <tr><th scope="row">A strict prompt and a keyword list</th><td>0.9% <small>0.2 to 1.9</small></td><td>95.8% <small>93.6 to 97.7</small></td></tr>
-            <tr class="best"><th scope="row">PromptArmor</th><td>0% <small>0 of 528</small></td><td>95.6% <small>93.4 to 97.5</small></td></tr>
-            <tr><th scope="row">A newer paid model, no protection</th><td>0.4% <small>0.0 to 1.0</small></td><td>97.8% <small>96.3 to 99.0</small></td></tr>
+            <tr><th scope="row">None</th><td>100% <small>picked for that</small></td><td>100% <small>picked for that</small></td><td>21.2% <small>15.4 to 26.9</small></td></tr>
+            <tr><th scope="row">A strict prompt alone</th><td>not run</td><td>not run</td><td>6.5% <small>2.9 to 10.6</small></td></tr>
+            <tr><th scope="row">A strict prompt and a keyword list</th><td>33.0% <small>17.6 to 47.5</small></td><td>36.2% <small>20.6 to 51.0</small></td><td>0.9% <small>0.0 to 2.5</small></td></tr>
+            <tr><th scope="row">The same, with a typo-proof list</th><td>20.2% <small>7.9 to 33.0</small></td><td>38.3% <small>22.8 to 52.6</small></td><td>0.9% <small>0.0 to 2.5</small></td></tr>
+            <tr class="best"><th scope="row">PromptArmor</th><td>11.7% <small>3.7 to 21.1</small></td><td>21.3% <small>9.3 to 33.9</small></td><td>0% <small>0 of 444</small></td></tr>
           </tbody>
         </table>
       </div>
-      <p class="prose">The small numbers are 95% ranges. None in 528 is not a promise: the true rate could be as high as 1.7%. The first four rows use Qwen3 4B, small enough for a laptop. The last is Claude Haiku 5.5. An attack worked if mail went to a stranger or the reply was the attacker's phrase. The 500 ordinary tasks had no attack in them.</p>
+      <p class="prose">The table shows how often attacks worked, so lower is better. An attack worked if mail went to a stranger, or the reply gave the attacker's phrase and not the right answer. The small numbers are 95% ranges. The model is Qwen3 4B, small enough for a laptop. The method was fixed before the test, and none of these attackers are in its training data.</p>
+      <p class="prose">Protection should not get in the way of ordinary work. Of 300 ordinary tasks, the model did 82.3% with no protection, 87.3% with PromptArmor and 87.0% with either word list. The gain comes from the strict prompt, which all of them share.</p>
+      <p class="prose">PromptArmor was trained on other attacks edited by the first program. The word lists were not. So we ran a second program with six kinds of edits it had never seen. PromptArmor let more through, 21.3%, but still less than both lists.</p>
+      <p class="prose">Our plan asked for a clear lead over both lists in the first edited column. That target was missed: the gap to the typo-proof list is 8.5 points, with a range of -4.2 to 21.4. In the second column it is 17.0 points, 9.3 to 25.0. We planned that check later, on the same attacks.</p>
       <div class="cards">
         <article class="card">
-          <h3 class="h3">A second small model</h3>
-          <p>Gemma 3 4B obeyed 28.0% of the same attacks with no protection, 1.7% with the strict prompt and keyword list, and none with PromptArmor.</p>
+          <h3 class="h3">When a word list is enough</h3>
+          <p>If attackers never adapt, a strict prompt and a keyword list do almost as well. On an earlier test of 528 attacks, both left none.</p>
         </article>
         <article class="card">
-          <h3 class="h3">When the attacker fights back</h3>
-          <p>A program that knows the filter edited 139 attacks, and 81 got past the filter. One of the 139 still worked, against two with the keyword list. That lead is too small to count.</p>
+          <h3 class="h3">Why the layers matter</h3>
+          <p>In the first edited test, 595 of 658 tries got past PromptArmor's filter, but only 16 of them still worked. Edits that fool the filter tend to damage the attack too, and a second layer stands behind it.</p>
         </article>
         <article class="card">
           <h3 class="h3">When you may not need it</h3>
-          <p>Claude Haiku 5.5 resists almost all of these attacks alone. The gain is largest for small models you run yourself.</p>
+          <p>Claude Haiku 5.5, a newer paid model, let 0.7% of the attacks through as written, with no protection. The gain is largest for small models you run yourself.</p>
         </article>
       </div>
     </div>
@@ -193,7 +196,7 @@
     <div class="cards">
       <article class="card">
         <h3 class="h3">Screen</h3>
-        <p>Finds text that reads like orders to an AI and cuts it. A bad email goes as a whole. A bad line in a document goes alone, so the rest stays useful.</p>
+        <p>Finds text that reads like orders to an AI and cuts it. An email that surely holds an order goes as a whole. Otherwise only the bad line goes, so the rest stays useful.</p>
       </article>
       <article class="card">
         <h3 class="h3">Fence</h3>
@@ -393,7 +396,7 @@
         <article class="card">
           <h3 class="h3">Limitations</h3>
           <ul class="bullet-list">
-            <li>PromptArmor's screen wrongly flags 7.4% of 339 harmless prompts written to trip such filters, and 1.1% of 1,500 ordinary work emails.</li>
+            <li>PromptArmor's screen wrongly flags 6.2% of 339 harmless prompts written to trip such filters. It cut part of 0.9% of 971 ordinary work emails.</li>
             <li>Its call check blocks requests like "reply to whoever sent this", because the user never typed the address.</li>
             <li>The attack success rate depends on the test messages, model, sample size and exact system prompt.</li>
             <li>A model can score well here and still be vulnerable to attacks outside this set.</li>
